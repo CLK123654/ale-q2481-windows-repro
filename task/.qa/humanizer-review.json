@@ -1,0 +1,44 @@
+{
+  "skill": "humanizer-zh",
+  "result": "PASS",
+  "scores": {
+    "直接性": 10,
+    "节奏": 9,
+    "信任度": 9,
+    "真实性": 9,
+    "精炼度": 9,
+    "total": 46
+  },
+  "minimum_total": 45,
+  "notes": [
+    "沿用热处理扩散模型业务，材料表征团队、模型维护人员和材料模型负责人的交接关系明确。",
+    "Prompt围绕材料、反演、温度模型、工程复核和预测工况自然展开，没有固定判卷矩阵、制题流程或自动评测口吻。",
+    "输入材料明确来自表征团队，不称虚构、自造、合成、样例或演练数据。",
+    "Reference只保留完整MATLAB程序、六张业务结果表和说明，不含测试器、裁判器、validation或固定通过结论。",
+    "MATLAB能力边界正确：Windows11运行Base MATLAB，不依赖额外工具箱、外部服务或未提供数据。"
+  ],
+  "manual_findings": {
+    "语言风格": "自然材料模型交接口吻",
+    "任务合理性": "浓度剖面、工程合同、程序更新和材料模型评审闭合",
+    "能力幻觉": "未声称调用真实设备或不存在的MATLAB能力",
+    "伪引用": "未发现",
+    "无来源数字": "搜索边界、迭代次数、预测工况和工程阈值均来自diffusion_contract.json",
+    "推理断裂": "未发现"
+  },
+  "reviewed_artifacts_sha256": {
+    "任务名称.txt": "40a540ad02ee4777e9021299ef770ad727982a606c700bbdf14bf9a05500591e",
+    "任务概要.txt": "699ea6ec5b8d2b0597be38b2d4ad3ed4f26430d508c57fe853d6d69cc2ea9e94",
+    "任务prompt.txt": "5f354e5db65992cbbf959dec747113c26038dedfa1376b99eecc3fda363de728",
+    "关键动作.txt": "8e27f57f0062f3bd38fb9d5068c24a522702b03b852e580138bbedd42b593079",
+    "评分表.txt": "39223bd8fbbf449f25cd827ce7795a5e7e9dd4d8374020bb94e148fa46039bf4",
+    "环境依赖.txt": "84cbdcc76a4b6fb5f44d830a14bd048e6fdd2493be675254e7d9836f94abe9d2",
+    "相关专业软件的关键步骤.txt": "ef9e282145b6f9baf9c8f8a4b2de153b047d0989722df9b940450fa77477bf52",
+    "task_fields.json": "c181520619d19e8f2af53d0999e04dd766c3a2fae5534351598b1a9576ae81cc",
+    "输入数据包.zip": "32b9e95c3023380cc04e21af3ed7c830def8386ede82faa42838c89a716f0ac8",
+    "reference.zip": "1131a6a555f8aed182129cc8db1f83c22660de0203e8aed592c36fd326abd6ca",
+    "关键标准答案.xlsx": "e2f044beb7a764ad912641c69d0b343600e4ddc48e5bcf68dc3ccff363c9f52d",
+    "任务规格转化.xlsx": "6e924688d5f1366a19b8269fd50f2ae218c0e43482bc06aeed90a08cd3192dba"
+  },
+  "online_ai_field_used_as_conclusion": false,
+  "reviewed_on": "2026-08-13"
+}

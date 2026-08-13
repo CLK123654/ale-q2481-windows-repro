@@ -1,25 +1,97 @@
-总分100分。
+总分100分
 
-1.四文件输入边界与数据资格（12分，Gate）
-满分条件：程序从空输出目录启动时确认输入恰含README.md、diffusion_contract.json、diffusion_profiles.csv、starter/fit_profile_unsafe.m；CSV为规定七列、366行、六个合同炉次各61行，位置唯一且温度/时间一致。七类破坏实验——缺少剖面表、增加文件、坏表头、非法quality_flag、sigma非正、重复x_um、未知run_id——均非零结束且不留下本次结果。
+1. 输入材料与数据资格
+分值：12分
+优先级：Gate项
+所属层级：L3输入数据导入与完整性层
+标准答案：程序读取diffusion_contract.json、diffusion_profiles.csv和starter/fit_profile_current.m；剖面表包含合同约定的6个run_id，每组61个位置，温度与保持时间匹配合同
+关键字段：run_id、temperature_k、time_s、x_um、composition、sigma、quality_flag
+容差：输入行序可以变化，按run_id与x_um核对
+失败边界：缺少主要输入、接受未知炉次、sigma非正或位置重复时本项为0分
+可观察证据：完成版MATLAB程序、diffusion_contract.json和diffusion_profiles.csv
+客观硬性标准：6个炉次全部出现，列集合与合同主键一致，只有GOOD记录进入反演
+阈值：炉次覆盖率100%，数据资格错误数为0
 
-2.六条剖面的独立有界反演（18分，Gate）
-满分条件：每组只使用59个GOOD点，x_um乘1e-6；C=0.5+0.3·erf(x/(2√(Dt)))的sigma标准化残差在log(D)=[-34,-26]内经120次黄金分割最小化。profile_fit.csv按R900-S、R900-L、R950-S、R950-L、R1000-S、R1000-L排列，六个RMSE均小于0.004，D分别约为6.806070664843e-14、6.887291310348e-14、1.913086155308e-13、1.915395014182e-13、4.804203315009e-13、4.794729524033e-13。
+2. 独立扩散系数反演
+分值：20分
+优先级：Gate项
+所属层级：L6领域计算与专业规则层
+标准答案：六条剖面分别使用59个GOOD点，x_um换算为米，在合同给定范围内最小化sigma标准化残差；profile_fit.csv包含每个炉次的D、log(D)、weighted_sse和rmse
+关键字段：run_id、good_points、diffusivity_m2_s、log_diffusivity、weighted_sse、rmse
+容差：diffusivity_m2_s相对误差不超过0.001，rmse绝对误差不超过0.000001
+失败边界：复用全局D、未换算单位、把EXCLUDE记录送入反演或任一炉次缺失时本项为0分
+可观察证据：完成版MATLAB程序和profile_fit.csv
+客观硬性标准：6个炉次各有独立结果且每组good_points为59
+阈值：炉次命中率100%，六个rmse均小于0.004
 
-3.同温双时长一致性（10分）
-满分条件：900、950、1000K的短长保持log(D)差依次为0.011862915499、0.001206148889、0.001973926521，均不超过0.12；差值来自六次独立反演而非先求均值。
+3. 同温双时长一致性
+分值：8分
+优先级：高权重项
+所属层级：L6领域计算与专业规则层
+标准答案：900、950和1000K各自的短、长保持log(D)差均不超过diffusion_contract.json中的duplicate_temperature_log_d_gap
+关键字段：temperature_k、run_id、log_diffusivity
+容差：差值绝对误差不超过0.000001
+失败边界：先合并同温剖面再反演，或任一温度差值越界时本项为0分
+可观察证据：profile_fit.csv和diffusion_contract.json
+客观硬性标准：三个温度分别由两次独立反演结果比较
+阈值：越界温度数为0
 
-4. Arrhenius温度模型（16分，Gate）
-满分条件：按good_points/weighted_sse加权拟合ln(D)=ln(D0)-Q/(RT)，arrhenius_fit.csv给出D0=1.993553816818e-05m²/s、Q=145841.482332J/mol、截距-10.823006581349、斜率-17540.698543271723、R²=0.999976104，允许末位舍入误差。
+4. Arrhenius温度模型
+分值：18分
+优先级：Gate项
+所属层级：L6领域计算与专业规则层
+标准答案：以good_points除以weighted_sse作为权重，拟合ln(D)=ln(D0)-Q/(RT)；arrhenius_fit.csv中的D0为1.993553816816e-05m²/s，Q为145841.482332J/mol，R²为0.999976104
+关键字段：d0_m2_s、activation_energy_j_mol、intercept_log_d0、slope_minus_q_over_r、r_squared
+容差：D0与Q相对误差不超过0.001，截距和斜率相对误差不超过0.001，R²绝对误差不超过0.000001
+失败边界：权重方向错误、活化能符号错误或结果表缺少任一固定字段时本项为0分
+可观察证据：完成版MATLAB程序、profile_fit.csv和arrhenius_fit.csv
+客观硬性标准：权重、横纵变量和参数还原关系均符合合同
+阈值：五个固定字段全部通过
 
-5.守恒与相似塌缩（14分）
-满分条件：pair_mass_audit.csv有六行，每行29对，最大|C(-x)+C(x)-1|不超过0.012；similarity_collapse.csv有354行并保留run_id、x_um、eta、composition、collapsed_expected、residual，整体RMSE=0.000943152378，不超过0.008。
+5. 守恒与相似塌缩
+分值：14分
+优先级：高权重项
+所属层级：L6领域计算与专业规则层
+标准答案：pair_mass_audit.csv包含6个炉次，每个炉次29对正负位置；similarity_collapse.csv包含354个GOOD点，整体塌缩RMSE不超过0.008
+关键字段：run_id、pair_count、max_pair_mass_abs、eta、composition、collapsed_expected、residual
+容差：max_pair_mass_abs和整体RMSE绝对误差不超过0.000001
+失败边界：正负位置错配、使用错误D计算eta或任一合同边界越界时本项为0分
+可观察证据：pair_mass_audit.csv、similarity_collapse.csv和diffusion_contract.json
+客观硬性标准：6个炉次守恒结果完整，354个点可回溯到原始run_id与x_um
+阈值：守恒越界炉次数为0，整体塌缩RMSE不超过0.008
 
-6.逐炉次留一稳定性（12分，Gate）
-满分条件：leave_one_run_out.csv对六个omitted_run_id各出现一次；最大log(D0)绝对变化为0.069947154，最大Q相对变化为0.003916894，六行verdict均为PASS，分别满足0.5和0.08的合同限值。
+6. 留一炉次稳定性
+分值：12分
+优先级：高权重项
+所属层级：L8运行验证与可执行行为层
+标准答案：leave_one_run_out.csv分别省略6个run_id后重新拟合，最大log(D0)绝对变化为0.069947154，最大Q相对变化为0.003916894，均低于合同限值
+关键字段：omitted_run_id、d0_m2_s、activation_energy_j_mol、log_d0_abs_change、q_relative_change、verdict
+容差：两种变化量绝对误差不超过0.000001
+失败边界：没有重新拟合、遗漏炉次、与全量模型比较错误或任一结果越界时本项为0分
+可观察证据：完成版MATLAB程序和leave_one_run_out.csv
+客观硬性标准：6个omitted_run_id各出现一次
+阈值：缺失数为0，越界数为0
 
-7.未观测温度穿透外推（10分）
-满分条件：由全量Arrhenius模型和erf^{-1}(0.5)计算5400s、C=0.65的右侧位置；925、975、1025K分别为23.864703、38.808106、60.184862 μm，均为正且严格递增。
+7. 预测工况穿透位置
+分值：10分
+优先级：高权重项
+所属层级：L6领域计算与专业规则层
+标准答案：使用全量Arrhenius模型和合同目标浓度计算5400s时的右侧位置；925、975和1025K分别为23.864703、38.808106和60.184862μm
+关键字段：temperature_k、time_s、target_composition、diffusivity_m2_s、penetration_x_um
+容差：penetration_x_um绝对误差不超过0.001μm
+失败边界：预测条件不取自合同、误差函数分支错误或位置不随温度递增时本项为0分
+可观察证据：diffusion_contract.json和penetration_forecast.csv
+客观硬性标准：3个预测温度与合同一致，位置均为正
+阈值：三条结果全部命中
 
-8.完整交付、原子发布与复现（8分）
-满分条件：results只含六张规定CSV和validation.json；validation的20项invariants全为true。MATLAB入口能从空目录生成全部七个文件，测试在暂存目录内通过后才整体发布；两次空目录运行的结构化结果一致，独立Python裁判重算得到相同主键和容差内数值。
+8. 程序与六张结果表闭环
+分值：6分
+优先级：普通项
+所属层级：L9跨产物一致性与可追溯层
+标准答案：交付run_diffusion_review.m、golden_logd_fit.m、weighted_arrhenius.m、6张规定CSV和README.md；程序在指定输出目录写出与Reference字段一致的业务结果
+关键字段：文件名、CSV表头、run_id、温度、单位和说明
+容差：源码拆分、CSV行序与说明段落可以变化
+失败边界：缺少主程序、任一结果表不可读或README与结果矛盾时本项为0分
+可观察证据：交付目录、六张CSV和README.md
+客观硬性标准：10个业务交付文件全部存在且能够打开
+阈值：交付命中率100%

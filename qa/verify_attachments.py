@@ -49,11 +49,11 @@ for archive in ("输入数据包.zip", "reference.zip"):
 
 payload = {
     "result": "PASS",
-    "qid": json.loads((TASK / "task_fields.json").read_text(encoding="utf-8"))["题目ID"],
+    "task_slug": "matlab_diffusion_model_review",
     "commit_sha": os.getenv("GITHUB_SHA", "local"),
     "workflow_run_id": os.getenv("GITHUB_RUN_ID", "local"),
     "attachment_sha256": actual,
     "independent_clean_directories": comparisons,
 }
 (EVIDENCE / "attachment_evidence.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+print(json.dumps(payload, ensure_ascii=True, sort_keys=True))

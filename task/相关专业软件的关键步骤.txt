@@ -1,8 +1,8 @@
-1.用dir、jsondecode和readtable校验输入目录只有四个约定文件，并核对CSV列名、366行与六组温度/时间主键。
-2.检查每组x_um从-120到120且步长为4、位置不重复，quality_flag只能是GOOD或EXCLUDE，sigma必须为正。
-3.将GOOD记录的x_um乘1e-6，调用golden_logd_fit在[-34,-26]内执行120次黄金分割并保存六行profile_fit。
-4.按900、950、1000K组成三对短长保持结果，计算duplicate_temperature_log_d_gaps并应用0.12合同限值。
-5.用weighted_arrhenius对[1,1/T]做加权线性求解，按D0=exp(intercept)、Q=-slope·R生成arrhenius_fit。
-6.用ismember配对GOOD记录的±x，输出六行pair_mass_audit；按各自D计算354行eta、理论浓度与残差。
-7.循环移除一个run_id后重跑weighted_arrhenius，输出六行leave_one_run_out及两种漂移度量。
-8.用Base MATLAB二分120次反求erf^{-1}(0.5)，计算925、975、1025K的penetration_forecast并检查严格递增。
+1.在MATLAB中读取diffusion_contract.json和diffusion_profiles.csv，核对炉次、列名、位置、温度、保持时间、浓度、sigma及quality_flag
+2.按quality_flag筛选参与反演的记录，将x_um换算为米
+3.在合同给定的log(D)范围内逐炉次最小化sigma标准化残差
+4.汇总六个扩散系数，比较同温短、长保持结果
+5.按合同指定权重拟合ln(D)与1/T的直线，计算D0、活化能和R²
+6.配对正负位置检查质量守恒，按各炉次D计算相似变量与塌缩残差
+7.逐炉次省略后重新拟合，计算D0与活化能相对全量模型的变化
+8.计算合同指定预测工况的右侧穿透位置，并写出六张结果表
